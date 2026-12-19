@@ -1,0 +1,989 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="A town map exploration wireframe using placeholder data.">
+    <title>Townscape — Explore Town Maps</title>
+    <style>
+      :root {
+        --ink: #18211e;
+        --muted: #6f7975;
+        --line: #dce3df;
+        --canvas: #eef2ef;
+        --surface: #fff;
+        --mint: #dcece4;
+        --green: #2f6d57;
+        --green-dark: #225342;
+        --yellow: #f3bf55;
+        --coral: #ee8d77;
+        --blue: #70a8c7;
+        --shadow: 0 14px 36px rgba(24, 33, 30, .08);
+      }
+
+      * { box-sizing: border-box; }
+
+      body {
+        margin: 0;
+        color: var(--ink);
+        background: var(--canvas);
+        font-family: Inter, "Segoe UI", Arial, sans-serif;
+        font-size: 14px;
+      }
+
+      button, input, select { font: inherit; }
+      button { cursor: pointer; }
+
+      .app {
+        min-height: 100vh;
+        display: grid;
+        grid-template-columns: 260px minmax(0, 1fr);
+      }
+
+      .sidebar {
+        position: relative;
+        z-index: 3;
+        display: flex;
+        flex-direction: column;
+        min-height: 100vh;
+        padding: 26px 18px 20px;
+        background: #fbfcfb;
+        border-right: 1px solid var(--line);
+      }
+
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 11px;
+        padding: 0 8px 27px;
+        font-size: 18px;
+        font-weight: 780;
+        letter-spacing: -.4px;
+      }
+
+      .brand-mark {
+        width: 34px;
+        height: 34px;
+        display: grid;
+        place-items: center;
+        border-radius: 10px;
+        background: var(--green);
+        color: #fff;
+      }
+
+      .brand-mark svg { width: 19px; }
+
+      .label {
+        margin: 0 9px 8px;
+        color: #99a39f;
+        font-size: 10px;
+        font-weight: 750;
+        letter-spacing: 1.2px;
+        text-transform: uppercase;
+      }
+
+      .nav {
+        display: grid;
+        gap: 5px;
+      }
+
+      .nav-item {
+        display: flex;
+        align-items: center;
+        gap: 11px;
+        padding: 11px 12px;
+        border-radius: 11px;
+        color: #64706b;
+        text-decoration: none;
+        font-weight: 600;
+      }
+
+      .nav-item svg { width: 18px; height: 18px; }
+
+      .nav-item.active {
+        background: var(--mint);
+        color: var(--green-dark);
+      }
+
+      .sidebar-spacer { flex: 1; }
+
+      .map-key {
+        margin-top: 24px;
+        padding: 15px;
+        border: 1px solid var(--line);
+        border-radius: 13px;
+        background: #fff;
+      }
+
+      .map-key strong {
+        display: block;
+        margin-bottom: 11px;
+        font-size: 12px;
+      }
+
+      .key-row {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-top: 8px;
+        color: var(--muted);
+        font-size: 11px;
+      }
+
+      .key-dot {
+        width: 9px;
+        height: 9px;
+        border-radius: 50%;
+        background: var(--green);
+      }
+
+      .key-dot.gold { background: var(--yellow); }
+      .key-dot.coral { background: var(--coral); }
+
+      .main {
+        min-width: 0;
+        display: grid;
+        grid-template-rows: 72px minmax(0, 1fr);
+      }
+
+      .topbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 20px;
+        padding: 0 28px;
+        background: rgba(238, 242, 239, .92);
+        border-bottom: 1px solid var(--line);
+      }
+
+      .breadcrumb {
+        color: var(--muted);
+        font-size: 12px;
+      }
+
+      .breadcrumb strong { color: var(--ink); }
+
+      .top-actions {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .icon-button {
+        width: 38px;
+        height: 38px;
+        display: grid;
+        place-items: center;
+        border: 1px solid var(--line);
+        border-radius: 11px;
+        background: #fff;
+        color: #59655f;
+      }
+
+      .avatar {
+        width: 38px;
+        height: 38px;
+        display: grid;
+        place-items: center;
+        border: 2px solid #fff;
+        border-radius: 50%;
+        background: #b9d6c9;
+        color: var(--green-dark);
+        font-weight: 750;
+        box-shadow: 0 0 0 1px var(--line);
+      }
+
+      .workspace {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 335px;
+        min-height: 0;
+      }
+
+      .map-panel {
+        position: relative;
+        min-height: 700px;
+        overflow: hidden;
+        background: #e9eee9;
+      }
+
+      .map-toolbar {
+        position: absolute;
+        z-index: 2;
+        top: 22px;
+        left: 22px;
+        right: 22px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .search {
+        width: min(420px, 52vw);
+        height: 48px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 0 14px;
+        border: 1px solid rgba(24, 33, 30, .12);
+        border-radius: 13px;
+        background: rgba(255, 255, 255, .96);
+        box-shadow: 0 8px 24px rgba(24, 33, 30, .10);
+      }
+
+      .search input {
+        width: 100%;
+        border: 0;
+        outline: 0;
+        background: transparent;
+        color: var(--ink);
+      }
+
+      .filter-button {
+        height: 48px;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 0 15px;
+        border: 1px solid rgba(24, 33, 30, .12);
+        border-radius: 13px;
+        background: rgba(255,255,255,.96);
+        color: #59655f;
+        font-weight: 650;
+        box-shadow: 0 8px 24px rgba(24,33,30,.10);
+      }
+
+      .map-canvas {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+      }
+
+      .map-canvas .water { fill: #d6e5e8; }
+      .map-canvas .park { fill: #d5e6d7; }
+      .map-canvas .residential { fill: #f1eee7; }
+      .map-canvas .road-major {
+        fill: none;
+        stroke: #fff;
+        stroke-width: 10;
+        stroke-linecap: round;
+      }
+      .map-canvas .road-minor {
+        fill: none;
+        stroke: #fdfcf9;
+        stroke-width: 5;
+        stroke-linecap: round;
+      }
+      .map-canvas .road-edge {
+        fill: none;
+        stroke: #d5dad6;
+        stroke-width: 12;
+        stroke-linecap: round;
+      }
+      .map-canvas .map-label {
+        fill: #78817d;
+        font-size: 11px;
+        font-weight: 650;
+        letter-spacing: .4px;
+      }
+
+      .map-marker {
+        position: absolute;
+        z-index: 2;
+        width: 34px;
+        height: 34px;
+        display: grid;
+        place-items: center;
+        border: 3px solid #fff;
+        border-radius: 50% 50% 50% 8px;
+        background: var(--green);
+        color: #fff;
+        box-shadow: 0 5px 14px rgba(24,33,30,.22);
+        transform: rotate(-45deg);
+      }
+
+      .map-marker svg {
+        width: 15px;
+        transform: rotate(45deg);
+      }
+
+      .marker-one { left: 58%; top: 39%; }
+      .marker-two { left: 35%; top: 61%; background: var(--coral); }
+      .marker-three { left: 72%; top: 68%; background: var(--yellow); color: #5d4717; }
+
+      .map-popup {
+        position: absolute;
+        z-index: 3;
+        left: 53%;
+        top: 47%;
+        width: 205px;
+        padding: 14px;
+        border: 1px solid rgba(24,33,30,.12);
+        border-radius: 14px;
+        background: #fff;
+        box-shadow: var(--shadow);
+      }
+
+      .map-popup::after {
+        content: "";
+        position: absolute;
+        left: 25px;
+        bottom: -7px;
+        width: 14px;
+        height: 14px;
+        background: #fff;
+        border-right: 1px solid rgba(24,33,30,.12);
+        border-bottom: 1px solid rgba(24,33,30,.12);
+        transform: rotate(45deg);
+      }
+
+      .popup-type {
+        color: var(--green);
+        font-size: 9px;
+        font-weight: 800;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+      }
+
+      .popup-title {
+        display: block;
+        margin: 3px 0 6px;
+        font-size: 15px;
+        font-weight: 750;
+      }
+
+      .popup-meta {
+        color: var(--muted);
+        font-size: 11px;
+      }
+
+      .zoom-controls {
+        position: absolute;
+        z-index: 2;
+        right: 22px;
+        bottom: 22px;
+        display: grid;
+        overflow: hidden;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        background: #fff;
+        box-shadow: 0 8px 24px rgba(24,33,30,.10);
+      }
+
+      .zoom-controls button {
+        width: 42px;
+        height: 40px;
+        border: 0;
+        background: #fff;
+        color: #59655f;
+        font-size: 19px;
+      }
+
+      .zoom-controls button + button { border-top: 1px solid var(--line); }
+
+      .details {
+        min-width: 0;
+        padding: 24px;
+        background: #f9fbf9;
+        border-left: 1px solid var(--line);
+        overflow-y: auto;
+      }
+
+      .details-header {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 16px;
+      }
+
+      .eyebrow {
+        margin: 0 0 6px;
+        color: var(--green);
+        font-size: 10px;
+        font-weight: 800;
+        letter-spacing: 1.1px;
+        text-transform: uppercase;
+      }
+
+      h1 {
+        margin: 0;
+        font-size: 27px;
+        line-height: 1.12;
+        letter-spacing: -.8px;
+      }
+
+      .place-meta {
+        margin: 7px 0 0;
+        color: var(--muted);
+        font-size: 12px;
+      }
+
+      .favorite {
+        width: 38px;
+        height: 38px;
+        display: grid;
+        place-items: center;
+        flex: 0 0 auto;
+        border: 1px solid var(--line);
+        border-radius: 11px;
+        background: #fff;
+        color: #78837d;
+      }
+
+      .favorite.active {
+        background: #fff2e3;
+        color: #cf744c;
+      }
+
+      .stat-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 10px;
+        margin: 21px 0;
+      }
+
+      .stat {
+        padding: 13px;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        background: #fff;
+      }
+
+      .stat span {
+        display: block;
+        color: var(--muted);
+        font-size: 10px;
+      }
+
+      .stat strong {
+        display: block;
+        margin-top: 4px;
+        font-size: 17px;
+      }
+
+      .section-title {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin: 22px 0 12px;
+      }
+
+      .section-title h2 {
+        margin: 0;
+        font-size: 14px;
+      }
+
+      .section-title button {
+        padding: 0;
+        border: 0;
+        background: transparent;
+        color: var(--green);
+        font-size: 11px;
+        font-weight: 700;
+      }
+
+      .place-list {
+        display: grid;
+        gap: 9px;
+      }
+
+      .place {
+        display: grid;
+        grid-template-columns: 42px minmax(0, 1fr) auto;
+        align-items: center;
+        gap: 11px;
+        padding: 11px;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        background: #fff;
+      }
+
+      .place-icon {
+        width: 42px;
+        height: 42px;
+        display: grid;
+        place-items: center;
+        border-radius: 11px;
+        background: var(--mint);
+        color: var(--green);
+      }
+
+      .place-icon.gold { background: #fff2d9; color: #b27820; }
+      .place-icon.coral { background: #ffe8e2; color: #c06752; }
+
+      .place strong {
+        display: block;
+        font-size: 12px;
+      }
+
+      .place span {
+        color: var(--muted);
+        font-size: 10px;
+      }
+
+      .distance {
+        color: var(--muted);
+        font-size: 10px;
+      }
+
+      .town-list {
+        display: grid;
+        gap: 8px;
+      }
+
+      .town {
+        width: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 11px 12px;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        background: #fff;
+        color: var(--ink);
+        text-align: left;
+      }
+
+      .town:hover,
+      .town.selected {
+        border-color: #a7caba;
+        background: #f4faf7;
+      }
+
+      .town strong {
+        display: block;
+        font-size: 12px;
+      }
+
+      .town span {
+        color: var(--muted);
+        font-size: 10px;
+      }
+
+      .town-arrow {
+        color: #99a39f;
+        font-size: 18px;
+      }
+
+      .toast {
+        position: fixed;
+        z-index: 8;
+        right: 24px;
+        bottom: 24px;
+        padding: 12px 16px;
+        border-radius: 11px;
+        background: var(--ink);
+        color: #fff;
+        font-size: 12px;
+        opacity: 0;
+        transform: translateY(8px);
+        pointer-events: none;
+        transition: .25s ease;
+      }
+
+      .toast.show {
+        opacity: 1;
+        transform: translateY(0);
+      }
+
+      @media (max-width: 1080px) {
+        .app { grid-template-columns: 78px minmax(0, 1fr); }
+        .sidebar { padding: 24px 12px; align-items: center; }
+        .brand { padding: 0 0 27px; }
+        .brand-text, .label, .nav-item span, .map-key { display: none; }
+        .nav-item { width: 46px; justify-content: center; padding: 13px; }
+        .workspace { grid-template-columns: minmax(0, 1fr) 310px; }
+      }
+
+      @media (max-width: 900px) {
+        .workspace {
+          display: grid;
+          grid-template-columns: 1fr;
+          grid-template-rows: auto auto;
+        }
+
+        .map-panel {
+          min-height: clamp(500px, 62vh, 620px);
+        }
+
+        .details {
+          padding: 26px 28px 32px;
+          border-top: 1px solid var(--line);
+          border-left: 0;
+          overflow-y: visible;
+        }
+
+        .details-header,
+        .stat-grid,
+        .place-list,
+        .town-list {
+          max-width: 720px;
+        }
+
+        .stat-grid {
+          grid-template-columns: repeat(4, 1fr);
+        }
+
+        .place-list {
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+
+        .place {
+          grid-template-columns: 42px minmax(0, 1fr);
+        }
+
+        .distance {
+          grid-column: 2;
+        }
+      }
+
+      @media (max-width: 760px) {
+        .app { display: block; }
+        .sidebar {
+          position: fixed;
+          z-index: 5;
+          left: 0;
+          right: 0;
+          bottom: 0;
+          min-height: 66px;
+          height: 66px;
+          padding: 8px 14px;
+          flex-direction: row;
+          justify-content: center;
+          border-top: 1px solid var(--line);
+          border-right: 0;
+        }
+        .brand, .sidebar-spacer, .label { display: none; }
+        .nav { display: flex; width: 100%; justify-content: space-around; }
+        .main { display: block; }
+        .topbar { height: 64px; padding: 0 18px; }
+        .breadcrumb { display: none; }
+        .workspace { display: block; }
+        .map-panel { min-height: 500px; }
+        .details {
+          padding: 22px 18px 92px;
+          border-top: 1px solid var(--line);
+          border-left: 0;
+        }
+        .details-header,
+        .stat-grid,
+        .place-list,
+        .town-list {
+          max-width: none;
+        }
+        .stat-grid {
+          grid-template-columns: repeat(2, 1fr);
+        }
+        .place-list {
+          grid-template-columns: 1fr;
+        }
+        .place {
+          grid-template-columns: 42px minmax(0, 1fr) auto;
+        }
+        .distance {
+          grid-column: auto;
+        }
+        .map-toolbar { top: 14px; left: 14px; right: 14px; }
+        .search { width: 100%; }
+        .filter-button span { display: none; }
+        .map-popup { left: 45%; top: 49%; }
+      }
+
+      @media (max-width: 480px) {
+        .topbar {
+          padding: 0 14px;
+        }
+
+        .map-panel {
+          min-height: 440px;
+        }
+
+        .map-toolbar {
+          gap: 7px;
+        }
+
+        .search {
+          height: 44px;
+          padding: 0 12px;
+        }
+
+        .filter-button {
+          width: 44px;
+          height: 44px;
+          justify-content: center;
+          padding: 0;
+        }
+
+        .map-popup {
+          left: 14px;
+          top: 52%;
+          width: calc(100% - 28px);
+          max-width: 205px;
+        }
+
+        .marker-one {
+          left: 64%;
+          top: 38%;
+        }
+
+        .marker-two {
+          left: 27%;
+          top: 70%;
+        }
+
+        .marker-three {
+          left: 76%;
+          top: 76%;
+        }
+
+        .zoom-controls {
+          right: 14px;
+          bottom: 14px;
+        }
+
+        .details {
+          padding: 20px 16px 88px;
+        }
+
+        h1 {
+          font-size: 24px;
+        }
+
+        .stat-grid {
+          gap: 8px;
+        }
+
+        .stat {
+          padding: 11px;
+        }
+
+        .toast {
+          right: 14px;
+          bottom: 80px;
+          left: 14px;
+          text-align: center;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="app">
+      <aside class="sidebar">
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="m3 6 5-3 8 3 5-3v15l-5 3-8-3-5 3Z"/>
+              <path d="M8 3v15M16 6v15"/>
+            </svg>
+          </span>
+          <span class="brand-text">Townscape</span>
+        </div>
+
+        <div class="label">Explore</div>
+        <nav class="nav" aria-label="Main navigation">
+          <a class="nav-item active" href="#map" aria-current="page">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m3 6 5-3 8 3 5-3v15l-5 3-8-3-5 3Z"/><path d="M8 3v15M16 6v15"/></svg>
+            <span>Town map</span>
+          </a>
+          <a class="nav-item" href="#towns">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 21h18M5 21V9l7-5 7 5v12M9 21v-7h6v7"/></svg>
+            <span>Town list</span>
+          </a>
+          <a class="nav-item" href="#places">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg>
+            <span>Places</span>
+          </a>
+          <a class="nav-item" href="#favorites">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.8-6.2-3.2L5.8 21 7 14.2l-5-4.9 6.9-1Z"/></svg>
+            <span>Favorites</span>
+          </a>
+        </nav>
+
+        <div class="sidebar-spacer"></div>
+        <div class="map-key">
+          <strong>Map key</strong>
+          <div class="key-row"><i class="key-dot"></i>Town center</div>
+          <div class="key-row"><i class="key-dot gold"></i>Landmark</div>
+          <div class="key-row"><i class="key-dot coral"></i>Public place</div>
+        </div>
+      </aside>
+
+      <main class="main">
+        <header class="topbar">
+          <div class="breadcrumb">Explorer / <strong>Town maps</strong></div>
+          <div class="top-actions">
+            <button class="icon-button" type="button" aria-label="Notifications">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg>
+            </button>
+            <div class="avatar" aria-label="Profile for Alex Morgan">AM</div>
+          </div>
+        </header>
+
+        <div class="workspace">
+          <section class="map-panel" id="map" aria-label="Illustrated town map">
+            <div class="map-toolbar">
+              <label class="search">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+                <input id="searchInput" type="search" placeholder="Search towns, streets, or places" aria-label="Search map">
+              </label>
+              <button class="filter-button" type="button" id="filterButton">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M7 12h10M10 18h4"/></svg>
+                <span>Filters</span>
+              </button>
+            </div>
+
+            <svg class="map-canvas" viewBox="0 0 1000 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+              <rect width="1000" height="800" fill="#ebece7"/>
+              <path class="water" d="M760-20c-60 90-30 150 30 220s45 150-20 225-50 170 20 395h230V-20Z"/>
+              <path class="park" d="M40 95h210v150H40zM610 550h140v130H610zM115 590h165v105H115z"/>
+              <path class="residential" d="M300 80h160v90H300zM500 105h190v120H500zM245 260h145v110H245zM430 275h175v105H430zM640 260h105v115H640zM55 340h180v120H55zM270 430h155v115H270zM460 445h175v105H460zM685 425h95v125H685zM245 625h175v90H245zM470 610h160v105H470z"/>
+              <path class="road-edge" d="M-40 210C210 185 318 240 470 215S730 165 840 245"/>
+              <path class="road-major" d="M-40 210C210 185 318 240 470 215S730 165 840 245"/>
+              <path class="road-edge" d="M90 790c70-145 130-210 250-260s195-150 175-270"/>
+              <path class="road-major" d="M90 790c70-145 130-210 250-260s195-150 175-270"/>
+              <path class="road-edge" d="M340-20c15 130 80 170 118 265s30 225 130 320 155 135 175 255"/>
+              <path class="road-major" d="M340-20c15 130 80 170 118 265s30 225 130 320 155 135 175 255"/>
+              <path class="road-minor" d="M85 345c150-20 230 20 320 105s210 115 340 55"/>
+              <path class="road-minor" d="M35 500c150-45 270-35 360 15s235 65 355 25"/>
+              <path class="road-minor" d="M215 60c40 170 5 290-55 420"/>
+              <path class="road-minor" d="M555 35c-45 155-10 260 80 350s115 175 75 280"/>
+              <text class="map-label" x="115" y="160">PINEWOOD PARK</text>
+              <text class="map-label" x="370" y="340">OLD MARKET</text>
+              <text class="map-label" x="470" y="535">RIVER WALK</text>
+              <text class="map-label" x="670" y="180">NORTH QUARTER</text>
+              <text class="map-label" x="110" y="690">EAST GREEN</text>
+            </svg>
+
+            <button class="map-marker marker-one" type="button" aria-label="Town center marker">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21h18M5 21V9l7-5 7 5v12M9 21v-7h6v7"/></svg>
+            </button>
+            <button class="map-marker marker-two" type="button" aria-label="Public place marker">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>
+            </button>
+            <button class="map-marker marker-three" type="button" aria-label="Landmark marker">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.8-6.2-3.2L5.8 21 7 14.2l-5-4.9 6.9-1Z"/></svg>
+            </button>
+
+            <div class="map-popup">
+              <span class="popup-type">Town center</span>
+              <strong class="popup-title">Ashford-on-Wye</strong>
+              <span class="popup-meta">Selected town · 12 nearby places</span>
+            </div>
+
+            <div class="zoom-controls" aria-label="Map zoom controls">
+              <button type="button" aria-label="Zoom in">+</button>
+              <button type="button" aria-label="Zoom out">−</button>
+            </div>
+          </section>
+
+          <aside class="details" aria-label="Selected town details">
+            <div class="details-header">
+              <div>
+                <p class="eyebrow">Selected town</p>
+                <h1>Ashford-on-Wye</h1>
+                <p class="place-meta">Northshire County · Sample region</p>
+              </div>
+              <button class="favorite" type="button" id="favoriteButton" aria-label="Add town to favorites">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.8-6.2-3.2L5.8 21 7 14.2l-5-4.9 6.9-1Z"/></svg>
+              </button>
+            </div>
+
+            <div class="stat-grid">
+              <div class="stat"><span>Population</span><strong>24,860</strong></div>
+              <div class="stat"><span>Town area</span><strong>18.2 km²</strong></div>
+              <div class="stat"><span>Nearby places</span><strong>12</strong></div>
+              <div class="stat"><span>Walk score</span><strong>78 / 100</strong></div>
+            </div>
+
+            <div class="section-title" id="places">
+              <h2>Notable places</h2>
+              <button type="button">View all</button>
+            </div>
+            <div class="place-list">
+              <div class="place">
+                <span class="place-icon">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21h18M5 21V9l7-5 7 5v12M9 21v-7h6v7"/></svg>
+                </span>
+                <div><strong>Old Market Hall</strong><span>Historic landmark · Open now</span></div>
+                <span class="distance">0.4 km</span>
+              </div>
+              <div class="place">
+                <span class="place-icon gold">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 14s2-2 4 0 4 0 4 0 2-2 4 0 4 0 4 0"/><path d="M5 19h14M7 5h10v9H7z"/></svg>
+                </span>
+                <div><strong>Riverside Gardens</strong><span>Park · 4.8 rating</span></div>
+                <span class="distance">1.1 km</span>
+              </div>
+              <div class="place">
+                <span class="place-icon coral">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 21V10l8-6 8 6v11M8 21v-7h8v7"/></svg>
+                </span>
+                <div><strong>Northshire Library</strong><span>Public building · Open until 8 pm</span></div>
+                <span class="distance">1.8 km</span>
+              </div>
+            </div>
+
+            <div class="section-title" id="towns">
+              <h2>Nearby towns</h2>
+              <button type="button">See map</button>
+            </div>
+            <div class="town-list">
+              <button class="town selected" type="button" data-town="Ashford-on-Wye">
+                <div><strong>Ashford-on-Wye</strong><span>24,860 residents · Selected</span></div>
+                <span class="town-arrow">›</span>
+              </button>
+              <button class="town" type="button" data-town="Bellmere">
+                <div><strong>Bellmere</strong><span>18,240 residents · 6 km away</span></div>
+                <span class="town-arrow">›</span>
+              </button>
+              <button class="town" type="button" data-town="Clover Hill">
+                <div><strong>Clover Hill</strong><span>9,780 residents · 11 km away</span></div>
+                <span class="town-arrow">›</span>
+              </button>
+            </div>
+          </aside>
+        </div>
+      </main>
+    </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite">Placeholder action</div>
+
+    <script>
+      const toast = document.getElementById("toast");
+      let timer;
+
+      function notify(message) {
+        toast.textContent = message;
+        toast.classList.add("show");
+        clearTimeout(timer);
+        timer = setTimeout(() => toast.classList.remove("show"), 2200);
+      }
+
+      document.getElementById("favoriteButton").addEventListener("click", (event) => {
+        event.currentTarget.classList.toggle("active");
+        notify(event.currentTarget.classList.contains("active")
+          ? "Town added to favorites"
+          : "Town removed from favorites");
+      });
+
+      document.getElementById("filterButton").addEventListener("click", () => {
+        notify("Filters are shown in this wireframe");
+      });
+
+      document.querySelectorAll(".town").forEach((town) => {
+        town.addEventListener("click", () => {
+          document.querySelectorAll(".town").forEach((item) => item.classList.remove("selected"));
+          town.classList.add("selected");
+          notify(`${town.dataset.town} selected`);
+        });
+      });
+
+      document.getElementById("searchInput").addEventListener("keydown", (event) => {
+        if (event.key === "Enter") {
+          event.preventDefault();
+          notify(`Searching for "${event.currentTarget.value || "all towns"}"`);
+        }
+      });
+    </script>
+  </body>
+</html>

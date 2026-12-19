@@ -3,9 +3,1069 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Placeholder</title>
+    <meta name="description" content="A health metric calculator wireframe with sample profile data.">
+    <title>HealthMetric — Wellness Dashboard</title>
+    <style>
+      :root {
+        --ink: #16231d;
+        --muted: #66736d;
+        --line: #dce5df;
+        --surface: #ffffff;
+        --canvas: #f3f7f4;
+        --green: #1d6b50;
+        --green-dark: #15523e;
+        --green-soft: #dff1e7;
+        --orange: #e78649;
+        --orange-soft: #fff0e4;
+        --blue: #4d79bd;
+        --blue-soft: #e8effa;
+        --shadow: 0 12px 36px rgba(22, 35, 29, .07);
+        --radius: 18px;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        background: var(--canvas);
+        color: var(--ink);
+        font-family: Inter, "Segoe UI", Arial, sans-serif;
+        font-size: 14px;
+        line-height: 1.45;
+      }
+
+      button,
+      input,
+      select {
+        font: inherit;
+      }
+
+      button {
+        cursor: pointer;
+      }
+
+      .app {
+        min-height: 100vh;
+        display: grid;
+        grid-template-columns: 242px minmax(0, 1fr);
+      }
+
+      .sidebar {
+        position: sticky;
+        top: 0;
+        height: 100vh;
+        padding: 28px 20px 22px;
+        background: #fbfdfb;
+        border-right: 1px solid var(--line);
+        display: flex;
+        flex-direction: column;
+      }
+
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 11px;
+        padding: 0 9px 28px;
+        font-size: 17px;
+        font-weight: 750;
+        letter-spacing: -.3px;
+      }
+
+      .brand-mark {
+        width: 34px;
+        height: 34px;
+        display: grid;
+        place-items: center;
+        border-radius: 11px;
+        background: var(--green);
+        color: white;
+      }
+
+      .brand-mark svg {
+        width: 19px;
+      }
+
+      .nav-label {
+        margin: 0 10px 8px;
+        color: #87948e;
+        font-size: 10px;
+        font-weight: 700;
+        letter-spacing: 1.2px;
+        text-transform: uppercase;
+      }
+
+      nav {
+        display: grid;
+        gap: 5px;
+      }
+
+      .nav-item {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 11px 12px;
+        color: #5a6862;
+        text-decoration: none;
+        border-radius: 11px;
+        font-weight: 570;
+      }
+
+      .nav-item svg {
+        width: 18px;
+        height: 18px;
+        flex: 0 0 auto;
+      }
+
+      .nav-item.active {
+        background: var(--green-soft);
+        color: var(--green-dark);
+      }
+
+      .sidebar-spacer {
+        flex: 1;
+      }
+
+      .help-card {
+        margin-top: 24px;
+        padding: 16px;
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        background: white;
+      }
+
+      .help-card strong {
+        display: block;
+        margin-bottom: 3px;
+      }
+
+      .help-card p {
+        margin: 0 0 12px;
+        color: var(--muted);
+        font-size: 12px;
+      }
+
+      .text-button {
+        padding: 0;
+        border: 0;
+        background: none;
+        color: var(--green);
+        font-size: 12px;
+        font-weight: 700;
+      }
+
+      .main {
+        min-width: 0;
+      }
+
+      .topbar {
+        height: 78px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 34px;
+        background: rgba(243, 247, 244, .93);
+        border-bottom: 1px solid var(--line);
+      }
+
+      .topbar-title {
+        font-size: 13px;
+        color: var(--muted);
+      }
+
+      .topbar-title strong {
+        color: var(--ink);
+      }
+
+      .topbar-actions {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+
+      .icon-button {
+        width: 38px;
+        height: 38px;
+        display: grid;
+        place-items: center;
+        border: 1px solid var(--line);
+        border-radius: 11px;
+        background: white;
+        color: #58655f;
+      }
+
+      .avatar {
+        width: 38px;
+        height: 38px;
+        display: grid;
+        place-items: center;
+        border: 2px solid white;
+        border-radius: 50%;
+        background: #c9ddd3;
+        color: var(--green-dark);
+        font-weight: 750;
+        box-shadow: 0 0 0 1px var(--line);
+      }
+
+      .content {
+        width: min(1220px, 100%);
+        margin: 0 auto;
+        padding: 34px;
+      }
+
+      .page-heading {
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 24px;
+        margin-bottom: 26px;
+      }
+
+      .eyebrow {
+        margin: 0 0 7px;
+        color: var(--green);
+        font-size: 11px;
+        font-weight: 750;
+        letter-spacing: 1.1px;
+        text-transform: uppercase;
+      }
+
+      h1 {
+        margin: 0;
+        font-size: clamp(28px, 4vw, 38px);
+        line-height: 1.1;
+        letter-spacing: -1.3px;
+      }
+
+      .heading-copy {
+        max-width: 530px;
+        margin: 9px 0 0;
+        color: var(--muted);
+        font-size: 15px;
+      }
+
+      .primary-button {
+        min-height: 43px;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 0 17px;
+        border: 0;
+        border-radius: 11px;
+        background: var(--green);
+        color: white;
+        font-weight: 650;
+        box-shadow: 0 7px 16px rgba(29, 107, 80, .16);
+      }
+
+      .primary-button:hover {
+        background: var(--green-dark);
+      }
+
+      .grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1.55fr) minmax(310px, .75fr);
+        gap: 20px;
+        align-items: start;
+      }
+
+      .stack {
+        display: grid;
+        gap: 20px;
+      }
+
+      .card {
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        box-shadow: var(--shadow);
+      }
+
+      .card-body {
+        padding: 22px;
+      }
+
+      .card-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        margin-bottom: 20px;
+      }
+
+      .card-title {
+        margin: 0;
+        font-size: 16px;
+        letter-spacing: -.2px;
+      }
+
+      .card-subtitle {
+        margin: 3px 0 0;
+        color: var(--muted);
+        font-size: 12px;
+      }
+
+      .profile {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+
+      .profile-avatar {
+        width: 46px;
+        height: 46px;
+        display: grid;
+        place-items: center;
+        border-radius: 14px;
+        background: var(--green-soft);
+        color: var(--green);
+        font-weight: 800;
+      }
+
+      .profile-name {
+        display: block;
+        font-weight: 700;
+      }
+
+      .profile-meta {
+        color: var(--muted);
+        font-size: 12px;
+      }
+
+      .status-pill {
+        padding: 5px 9px;
+        border-radius: 99px;
+        background: var(--green-soft);
+        color: var(--green-dark);
+        font-size: 11px;
+        font-weight: 700;
+      }
+
+      .metric-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 12px;
+      }
+
+      .metric {
+        padding: 15px;
+        border: 1px solid var(--line);
+        border-radius: 13px;
+        background: #fbfdfb;
+      }
+
+      .metric-label {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        color: var(--muted);
+        font-size: 11px;
+      }
+
+      .metric-dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: var(--green);
+      }
+
+      .metric-value {
+        display: block;
+        margin-top: 8px;
+        font-size: 21px;
+        font-weight: 760;
+        letter-spacing: -.5px;
+      }
+
+      .metric-unit {
+        color: var(--muted);
+        font-size: 11px;
+        font-weight: 500;
+      }
+
+      .metric-change {
+        display: block;
+        margin-top: 4px;
+        color: var(--green);
+        font-size: 10px;
+      }
+
+      .chart-wrap {
+        height: 230px;
+        margin-top: 16px;
+        padding-top: 10px;
+      }
+
+      .chart {
+        width: 100%;
+        height: 100%;
+        overflow: visible;
+      }
+
+      .chart-grid {
+        stroke: #edf2ee;
+        stroke-width: 1;
+      }
+
+      .chart-line {
+        fill: none;
+        stroke: var(--green);
+        stroke-width: 3;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+
+      .chart-area {
+        fill: url(#areaGradient);
+      }
+
+      .chart-point {
+        fill: white;
+        stroke: var(--green);
+        stroke-width: 3;
+      }
+
+      .chart-label {
+        fill: #829089;
+        font-size: 10px;
+      }
+
+      .legend {
+        display: flex;
+        gap: 18px;
+        margin-top: 8px;
+        color: var(--muted);
+        font-size: 11px;
+      }
+
+      .legend span {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+      }
+
+      .legend i {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: var(--green);
+      }
+
+      .legend .target i {
+        background: #b9c7c0;
+      }
+
+      .form-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 14px;
+      }
+
+      .field {
+        display: grid;
+        gap: 7px;
+      }
+
+      .field.full {
+        grid-column: 1 / -1;
+      }
+
+      label {
+        color: #596761;
+        font-size: 11px;
+        font-weight: 650;
+      }
+
+      input,
+      select {
+        width: 100%;
+        height: 43px;
+        padding: 0 12px;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        outline: none;
+        background: #fbfdfb;
+        color: var(--ink);
+      }
+
+      input:focus,
+      select:focus {
+        border-color: var(--green);
+        box-shadow: 0 0 0 3px rgba(29, 107, 80, .09);
+      }
+
+      .field-note {
+        margin: 2px 0 0;
+        color: var(--muted);
+        font-size: 10px;
+      }
+
+      .form-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 10px;
+        margin-top: 18px;
+      }
+
+      .secondary-button {
+        min-height: 42px;
+        padding: 0 15px;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        background: white;
+        color: #596761;
+        font-weight: 650;
+      }
+
+      .score-card {
+        position: relative;
+        overflow: hidden;
+        background: var(--green-dark);
+        color: white;
+      }
+
+      .score-card::after {
+        content: "";
+        position: absolute;
+        width: 190px;
+        height: 190px;
+        right: -100px;
+        top: -92px;
+        border: 32px solid rgba(255, 255, 255, .07);
+        border-radius: 50%;
+      }
+
+      .score-card .card-body {
+        position: relative;
+        z-index: 1;
+      }
+
+      .score-card .card-subtitle {
+        color: #bdd5cc;
+      }
+
+      .score-layout {
+        display: flex;
+        align-items: center;
+        gap: 22px;
+        margin-top: 23px;
+      }
+
+      .score-ring {
+        width: 115px;
+        height: 115px;
+        display: grid;
+        place-items: center;
+        flex: 0 0 auto;
+        border-radius: 50%;
+        background: conic-gradient(#a8dcc6 0 82%, rgba(255, 255, 255, .16) 82%);
+      }
+
+      .score-ring::before {
+        content: "";
+        width: 88px;
+        height: 88px;
+        position: absolute;
+        border-radius: 50%;
+        background: var(--green-dark);
+      }
+
+      .score-number {
+        position: relative;
+        z-index: 1;
+        text-align: center;
+        line-height: 1;
+      }
+
+      .score-number strong {
+        display: block;
+        font-size: 31px;
+      }
+
+      .score-number span {
+        color: #bdd5cc;
+        font-size: 10px;
+      }
+
+      .score-copy strong {
+        display: block;
+        margin-bottom: 4px;
+        font-size: 15px;
+      }
+
+      .score-copy p {
+        margin: 0;
+        color: #bdd5cc;
+        font-size: 12px;
+      }
+
+      .insight-list {
+        display: grid;
+        gap: 10px;
+      }
+
+      .insight {
+        display: grid;
+        grid-template-columns: 34px minmax(0, 1fr);
+        gap: 11px;
+        align-items: start;
+        padding: 13px;
+        border: 1px solid var(--line);
+        border-radius: 13px;
+        background: #fbfdfb;
+      }
+
+      .insight-icon {
+        width: 34px;
+        height: 34px;
+        display: grid;
+        place-items: center;
+        border-radius: 10px;
+        background: var(--orange-soft);
+        color: var(--orange);
+      }
+
+      .insight-icon.blue {
+        background: var(--blue-soft);
+        color: var(--blue);
+      }
+
+      .insight strong {
+        display: block;
+        margin-bottom: 2px;
+        font-size: 12px;
+      }
+
+      .insight p {
+        margin: 0;
+        color: var(--muted);
+        font-size: 11px;
+      }
+
+      .note {
+        margin: 16px 0 0;
+        color: #85918b;
+        font-size: 10px;
+        text-align: center;
+      }
+
+      .toast {
+        position: fixed;
+        right: 24px;
+        bottom: 24px;
+        z-index: 10;
+        padding: 12px 16px;
+        border-radius: 11px;
+        background: var(--ink);
+        color: white;
+        font-size: 12px;
+        box-shadow: var(--shadow);
+        opacity: 0;
+        transform: translateY(10px);
+        pointer-events: none;
+        transition: .25s ease;
+      }
+
+      .toast.show {
+        opacity: 1;
+        transform: translateY(0);
+      }
+
+      @media (max-width: 980px) {
+        .app {
+          grid-template-columns: 78px minmax(0, 1fr);
+        }
+
+        .sidebar {
+          padding: 25px 12px;
+          align-items: center;
+        }
+
+        .brand {
+          padding: 0 0 28px;
+        }
+
+        .brand-text,
+        .nav-label,
+        .nav-item span,
+        .help-card {
+          display: none;
+        }
+
+        .nav-item {
+          width: 46px;
+          justify-content: center;
+          padding: 13px;
+        }
+
+        .grid {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      @media (max-width: 680px) {
+        .app {
+          display: block;
+        }
+
+        .sidebar {
+          position: fixed;
+          z-index: 5;
+          top: auto;
+          bottom: 0;
+          width: 100%;
+          height: 66px;
+          padding: 8px 14px;
+          flex-direction: row;
+          justify-content: center;
+          border-top: 1px solid var(--line);
+          border-right: 0;
+        }
+
+        .brand,
+        .sidebar-spacer,
+        .nav-label {
+          display: none;
+        }
+
+        nav {
+          display: flex;
+          width: 100%;
+          justify-content: space-around;
+        }
+
+        .nav-item {
+          width: 48px;
+          height: 48px;
+        }
+
+        .topbar {
+          height: 64px;
+          padding: 0 18px;
+        }
+
+        .topbar-title {
+          display: none;
+        }
+
+        .content {
+          padding: 24px 18px 90px;
+        }
+
+        .page-heading {
+          align-items: flex-start;
+          flex-direction: column;
+        }
+
+        .metric-grid {
+          grid-template-columns: repeat(2, 1fr);
+        }
+
+        .form-grid {
+          grid-template-columns: 1fr;
+        }
+
+        .field.full {
+          grid-column: auto;
+        }
+
+        .score-layout {
+          align-items: flex-start;
+          flex-direction: column;
+        }
+      }
+    </style>
   </head>
   <body>
-    <p>this is a placeholder for your app/site!</p>
+    <div class="app">
+      <aside class="sidebar">
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <path d="M3 12h4l2.3-6 4.2 12 2.2-6H21"/>
+            </svg>
+          </span>
+          <span class="brand-text">HealthMetric</span>
+        </div>
+
+        <div class="nav-label">Workspace</div>
+        <nav aria-label="Main navigation">
+          <a class="nav-item active" href="#overview" aria-current="page">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>
+            <span>Overview</span>
+          </a>
+          <a class="nav-item" href="#calculator">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="2" width="16" height="20" rx="3"/><path d="M8 6h8M8 11h2M14 11h2M8 15h2M14 15h2M8 19h2M14 19h2"/></svg>
+            <span>Calculator</span>
+          </a>
+          <a class="nav-item" href="#history">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg>
+            <span>History</span>
+          </a>
+          <a class="nav-item" href="#insights">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 19V9M10 19V5M16 19v-7M22 19V2"/></svg>
+            <span>Insights</span>
+          </a>
+        </nav>
+
+        <div class="sidebar-spacer"></div>
+        <div class="help-card">
+          <strong>Need guidance?</strong>
+          <p>Learn how each metric is calculated.</p>
+          <button class="text-button" type="button">View methodology →</button>
+        </div>
+      </aside>
+
+      <main class="main">
+        <header class="topbar">
+          <div class="topbar-title">Dashboard / <strong>Overview</strong></div>
+          <div class="topbar-actions">
+            <button class="icon-button" type="button" aria-label="Notifications">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg>
+            </button>
+            <div class="avatar" aria-label="Profile for Morgan Lee">ML</div>
+          </div>
+        </header>
+
+        <div class="content" id="overview">
+          <section class="page-heading">
+            <div>
+              <p class="eyebrow">Personal wellness</p>
+              <h1>Good morning, Morgan.</h1>
+              <p class="heading-copy">A clear snapshot of your health metrics, based on the profile details below.</p>
+            </div>
+            <button class="primary-button" type="button" id="addMeasurement">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+              Add measurement
+            </button>
+          </section>
+
+          <div class="grid">
+            <div class="stack">
+              <section class="card">
+                <div class="card-body">
+                  <div class="card-header">
+                    <div class="profile">
+                      <div class="profile-avatar">ML</div>
+                      <div>
+                        <span class="profile-name">Morgan Lee</span>
+                        <span class="profile-meta">32 yrs · Female · 168 cm</span>
+                      </div>
+                    </div>
+                    <span class="status-pill">Profile complete</span>
+                  </div>
+
+                  <div class="metric-grid">
+                    <div class="metric">
+                      <span class="metric-label"><i class="metric-dot"></i>Weight</span>
+                      <span class="metric-value">68.4 <span class="metric-unit">kg</span></span>
+                      <span class="metric-change">↓ 1.2 kg this month</span>
+                    </div>
+                    <div class="metric">
+                      <span class="metric-label"><i class="metric-dot" style="background:#e78649"></i>BMI</span>
+                      <span class="metric-value">24.2</span>
+                      <span class="metric-change" style="color:#b76132">Healthy range</span>
+                    </div>
+                    <div class="metric">
+                      <span class="metric-label"><i class="metric-dot" style="background:#4d79bd"></i>BMR</span>
+                      <span class="metric-value">1,486 <span class="metric-unit">kcal</span></span>
+                      <span class="metric-change" style="color:#4d79bd">Estimated daily</span>
+                    </div>
+                    <div class="metric">
+                      <span class="metric-label"><i class="metric-dot" style="background:#8b6eb5"></i>Body fat</span>
+                      <span class="metric-value">27.8%</span>
+                      <span class="metric-change" style="color:#76609a">Within typical range</span>
+                    </div>
+                  </div>
+                </div>
+              </section>
+
+              <section class="card" id="history">
+                <div class="card-body">
+                  <div class="card-header">
+                    <div>
+                      <h2 class="card-title">Weight trend</h2>
+                      <p class="card-subtitle">Last 6 months · placeholder sample data</p>
+                    </div>
+                    <select aria-label="Chart period" style="width:auto; height:36px">
+                      <option>6 months</option>
+                      <option>12 months</option>
+                    </select>
+                  </div>
+
+                  <div class="chart-wrap">
+                    <svg class="chart" viewBox="0 0 700 220" role="img" aria-label="A line chart showing a gradual weight decrease">
+                      <defs>
+                        <linearGradient id="areaGradient" x1="0" y1="0" x2="0" y2="1">
+                          <stop offset="0%" stop-color="#1d6b50" stop-opacity=".18"/>
+                          <stop offset="100%" stop-color="#1d6b50" stop-opacity="0"/>
+                        </linearGradient>
+                      </defs>
+                      <line class="chart-grid" x1="42" y1="25" x2="680" y2="25"/>
+                      <line class="chart-grid" x1="42" y1="72" x2="680" y2="72"/>
+                      <line class="chart-grid" x1="42" y1="119" x2="680" y2="119"/>
+                      <line class="chart-grid" x1="42" y1="166" x2="680" y2="166"/>
+                      <path class="chart-area" d="M42 78 C95 85, 128 74, 170 88 S248 108, 298 98 S374 108, 426 120 S504 143, 554 137 S625 155, 680 150 L680 185 L42 185 Z"/>
+                      <path class="chart-line" d="M42 78 C95 85, 128 74, 170 88 S248 108, 298 98 S374 108, 426 120 S504 143, 554 137 S625 155, 680 150"/>
+                      <circle class="chart-point" cx="42" cy="78" r="5"/>
+                      <circle class="chart-point" cx="170" cy="88" r="5"/>
+                      <circle class="chart-point" cx="298" cy="98" r="5"/>
+                      <circle class="chart-point" cx="426" cy="120" r="5"/>
+                      <circle class="chart-point" cx="554" cy="137" r="5"/>
+                      <circle class="chart-point" cx="680" cy="150" r="5"/>
+                      <text class="chart-label" x="42" y="210" text-anchor="middle">Jul</text>
+                      <text class="chart-label" x="170" y="210" text-anchor="middle">Aug</text>
+                      <text class="chart-label" x="298" y="210" text-anchor="middle">Sep</text>
+                      <text class="chart-label" x="426" y="210" text-anchor="middle">Oct</text>
+                      <text class="chart-label" x="554" y="210" text-anchor="middle">Nov</text>
+                      <text class="chart-label" x="680" y="210" text-anchor="middle">Dec</text>
+                    </svg>
+                  </div>
+                  <div class="legend">
+                    <span><i></i>Recorded weight</span>
+                    <span class="target"><i></i>Personal target</span>
+                  </div>
+                </div>
+              </section>
+
+              <section class="card" id="calculator">
+                <div class="card-body">
+                  <div class="card-header">
+                    <div>
+                      <h2 class="card-title">Metric calculator</h2>
+                      <p class="card-subtitle">Update your details to recalculate</p>
+                    </div>
+                  </div>
+                  <form id="metricForm">
+                    <div class="form-grid">
+                      <div class="field">
+                        <label for="age">Age</label>
+                        <input id="age" type="number" value="32" min="1" max="120">
+                      </div>
+                      <div class="field">
+                        <label for="sex">Sex assigned at birth</label>
+                        <select id="sex">
+                          <option>Female</option>
+                          <option>Male</option>
+                        </select>
+                      </div>
+                      <div class="field">
+                        <label for="height">Height</label>
+                        <input id="height" type="number" value="168" min="80" max="250">
+                        <p class="field-note">Centimeters</p>
+                      </div>
+                      <div class="field">
+                        <label for="weight">Weight</label>
+                        <input id="weight" type="number" value="68.4" min="20" max="300" step=".1">
+                        <p class="field-note">Kilograms</p>
+                      </div>
+                      <div class="field full">
+                        <label for="activity">Daily activity level</label>
+                        <select id="activity">
+                          <option>Lightly active · 1–3 workouts/week</option>
+                          <option>Sedentary · little exercise</option>
+                          <option>Moderately active · 3–5 workouts/week</option>
+                          <option>Very active · 6–7 workouts/week</option>
+                        </select>
+                      </div>
+                    </div>
+                    <div class="form-actions">
+                      <button class="secondary-button" type="reset">Reset</button>
+                      <button class="primary-button" type="submit">Calculate metrics</button>
+                    </div>
+                  </form>
+                </div>
+              </section>
+            </div>
+
+            <div class="stack">
+              <section class="card score-card">
+                <div class="card-body">
+                  <h2 class="card-title">Health score</h2>
+                  <p class="card-subtitle">Based on your current profile</p>
+                  <div class="score-layout">
+                    <div class="score-ring">
+                      <div class="score-number"><strong>82</strong><span>OUT OF 100</span></div>
+                    </div>
+                    <div class="score-copy">
+                      <strong>Looking good</strong>
+                      <p>Your core metrics are in a healthy range. Keep your routine consistent.</p>
+                    </div>
+                  </div>
+                </div>
+              </section>
+
+              <section class="card" id="insights">
+                <div class="card-body">
+                  <div class="card-header">
+                    <div>
+                      <h2 class="card-title">Daily insights</h2>
+                      <p class="card-subtitle">Small actions, meaningful progress</p>
+                    </div>
+                  </div>
+                  <div class="insight-list">
+                    <div class="insight">
+                      <span class="insight-icon">
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22c4-2 7-6 7-11V5l-7-3-7 3v6c0 5 3 9 7 11Z"/><path d="m9 12 2 2 4-5"/></svg>
+                      </span>
+                      <div>
+                        <strong>Healthy BMI range</strong>
+                        <p>Your BMI is 24.2, within the suggested 18.5–24.9 range.</p>
+                      </div>
+                    </div>
+                    <div class="insight">
+                      <span class="insight-icon blue">
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+                      </span>
+                      <div>
+                        <strong>Daily energy target</strong>
+                        <p>At your activity level, aim for roughly 2,100 kcal per day.</p>
+                      </div>
+                    </div>
+                    <div class="insight">
+                      <span class="insight-icon">
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 14s2-2 4 0 4 0 4 0 2-2 4 0 4 0 4 0"/><path d="M5 19h14M7 5h10v9H7z"/></svg>
+                      </span>
+                      <div>
+                        <strong>Steady progress</strong>
+                        <p>Your recorded weight has moved down 1.2 kg this month.</p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </section>
+
+              <p class="note">Wireframe preview · All data is illustrative and not medical advice.</p>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite">Metrics recalculated with sample data</div>
+
+    <script>
+      const form = document.getElementById("metricForm");
+      const toast = document.getElementById("toast");
+      let toastTimer;
+
+      function showToast(message) {
+        toast.textContent = message;
+        toast.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toast.classList.remove("show"), 2400);
+      }
+
+      form.addEventListener("submit", (event) => {
+        event.preventDefault();
+        showToast("Metrics recalculated with sample data");
+      });
+
+      document.getElementById("addMeasurement").addEventListener("click", () => {
+        document.getElementById("calculator").scrollIntoView({ behavior: "smooth" });
+        showToast("Add a new measurement below");
+      });
+    </script>
   </body>
 </html>
